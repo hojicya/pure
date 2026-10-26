@@ -1,4 +1,10 @@
 $colorBlack: #000;
 $colorWhite: #fff;
 
-$colorGray1: #ccc;
+$fontColor: #000;
+
+/* ===========================================
+ * デフォルト（body, @include text）
+ * ======================================== */
+$lineHeight: 1.25;
+$letterSpacing: 0;

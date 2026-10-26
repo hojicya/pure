@@ -1,0 +1,3 @@
+// 各パーシャルで `@use "../import/global" as *;` と読み込むと変数・mixin が使える
+@forward "val";
+@forward "mixin";

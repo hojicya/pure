@@ -1,13 +1,13 @@
+@use "global" as *;
+
 body {
   color: $colorBlack;
   @include font;
   font-size: 16px;
-  line-height: 1.25;
-  letter-spacing: 0;
-  text-align: justify;
+  line-height: $lineHeight;
+  letter-spacing: $letterSpacing;
   word-break: break-all;
   overflow-x: hidden;
-  opacity: 0;
   @include mq() {
     font-size: 14px;
   }

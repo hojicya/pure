@@ -1,9 +1,7 @@
 @charset "utf-8";
 
-@import "import/reset";
-@import "import/val";
-@import "import/mixin";
-@import "import/base";
+@use "import/reset";
+@use "import/base";
 
-@import "section/header";
-@import "section/footer";
+@use "section/header";
+@use "section/footer";

@@ -1,34 +1,13 @@
-@charset "utf-8";
+@use "sass:map";
+@use "sass:math";
+@use "val" as *;
 
-@function get_vw($size, $viewport: 390) {
-  $rate: calc(100 / $viewport);
-  @return $rate * $size * 1vw;
-}
-@mixin fz_vw($font_size: 10, $viewport: 390) {
-  font-size: $font_size * 1px;
-  font-size: get_vw($font_size, $viewport);
+@function vw($px, $base: 1440) {
+  @return calc($px / $base * 100vw);
 }
 
-@function pixel_to_percent($targetW, $parentW) {
-  @return 100% * calc($targetW / $parentW);
-}
-
-@mixin hover {
-  @media (hover: hover) {
-    &:hover {
-      @content;
-    }
-  }
-}
-
-/*__ font _______________________*/
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Sawarabi+Mincho&family=Shippori+Mincho+B1&display=swap");
-
-@mixin font {
-  font-family: "Noto Sans JP", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
+@function vw-sp($px, $base: 375) {
+  @return calc($px / $base * 100vw);
 }
 
 /*__ breakpoint _______________________*/
@@ -39,22 +18,79 @@ $breakpoints: (
   "lg": "screen and (max-width: 950px)",
   "xl": "screen and (max-width: 1366px)",
 ) !default;
-$breakpoints2: (
-  "xs": "screen and (min-width: 320px)",
-  "sm": "screen and (min-width: 449px)",
-  "md": "screen and (min-width: 768px)",
-  "lg": "screen and (min-width: 950px)",
-  "xl": "screen and (min-width: 1366px)",
-) !default;
 
 @mixin mq($breakpoint: md) {
-  @media #{map-get($breakpoints, $breakpoint)} {
+  @media #{map.get($breakpoints, $breakpoint)} {
     @content;
   }
 }
 
-@mixin mqr($breakpoint: md) {
-  @media #{map-get($breakpoints2, $breakpoint)} {
-    @content;
+/*__ font _______________________*/
+@mixin font {
+  font-family: "Noto Sans JP", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}
+
+/*__ fluid size _______________________*/
+// font-size: vw-min(16, 20);                → min(vw(16), 20px)
+// width: vw-max(400, 320);                  → max(vw(400), 320px)
+// font-size: vw-clamp(10, 16, 20);          → clamp(10px, vw(16), 20px)
+// padding: vw-min(40, 60) vw-min(80, 120);  → 複数値も書ける
+// font-size: vw-clamp(12, 14, 16, 375);     → SP 基準（vw-sp と同じ計算）
+@function _px($value) {
+  @if math.is-unitless($value) {
+    @return $value * 1px;
+  }
+  @return $value;
+}
+
+@function vw-min($size, $max, $base: 1440) {
+  @return min(vw($size, $base), _px($max));
+}
+
+@function vw-max($size, $min, $base: 1440) {
+  @return max(vw($size, $base), _px($min));
+}
+
+@function vw-clamp($min, $size, $max, $base: 1440) {
+  @return clamp(_px($min), vw($size, $base), _px($max));
+}
+
+/*__ unit _______________________*/
+// line-height: lh(16, 28);      → 1.75（デザインの文字サイズ px, 行送り px）
+// letter-spacing: ls(100);      → 0.1em（Figma / XD / Illustrator のトラッキング値）
+@function lh($font-size, $line-height) {
+  @return math.div($line-height, $font-size);
+}
+
+@function ls($tracking) {
+  @return math.div($tracking, 1000) * 1em;
+}
+
+// @include text(16);            → font-size: 16px; line-height: $lineHeight; letter-spacing: $letterSpacing;
+// @include text(16, 28);        → font-size: 16px; line-height: 1.75; letter-spacing: $letterSpacing;
+// @include text(16, 28, 100);   → font-size: 16px; line-height: 1.75; letter-spacing: 0.1em;
+@mixin text($size, $line-height: null, $tracking: null) {
+  font-size: _px($size);
+  @if $line-height {
+    line-height: lh($size, $line-height);
+  } @else {
+    line-height: $lineHeight;
+  }
+  @if $tracking {
+    letter-spacing: ls($tracking);
+  } @else {
+    letter-spacing: $letterSpacing;
+  }
+}
+
+/*__ helper _______________________*/
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
   }
 }
