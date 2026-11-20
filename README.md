@@ -41,6 +41,7 @@ CDN は使わず `assets/js/lib/` `assets/css/lib/` に配置。
 | jQuery               | 4.0.0      |
 | GSAP / ScrollTrigger | 3.15.0     |
 | Modaal               | 0.4.4      |
+| Swiper               | 14.4.0     |
 
 ## SCSS
 
